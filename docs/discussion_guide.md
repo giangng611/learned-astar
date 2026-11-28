@@ -1,6 +1,6 @@
 # Explaining the project
 
-This guide supports group discussion of the [research synthesis](final_report.md). It is an explanation outline, not a replacement for the measured results or an updated slide deck.
+This guide explains the earlier research through the on-demand landmark study. For the current 10–15 minute talk, use the [group recording guide](../presentation/group_recording_guide.md) and [speaker notes](../presentation/group_speaker_notes.md), which include the later frontier, consistency, and fresh-map results. The [research synthesis](final_report.md) contains the combined findings.
 
 ## A short explanation
 
@@ -42,4 +42,4 @@ The [ordering-limit figure](../results/research_v7/ordering_and_pilot.png) expla
 
 Avoid claiming that near-parity proves a win, that every direct learned heuristic preserves optimality, or that landmark speedups are neural-network gains. Do not compare absolute milliseconds from separate experiment rounds as if they were measured together.
 
-The existing 18-slide deck covers research through the runtime/reuse round (v4). The next presentation task is to update it with the later findings, choose a short terminal demonstration, and rehearse the explanation. Recording duration and section allocation should follow the course requirements and the group's actual speaker count.
+The older 18-slide deck covers research through the runtime/reuse round (v4). The updated PowerPoint is delivered separately, with 12 main slides, three backup slides, and a suggested 12–13 minute recording plan. The group recording guide includes live and replay commands for two selected development examples.
