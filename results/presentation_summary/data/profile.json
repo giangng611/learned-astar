@@ -1,0 +1,74 @@
+{
+  "stage": "development_runtime_profile",
+  "trained": false,
+  "maps": 48,
+  "timed_queries": 2880,
+  "repetitions": 5,
+  "model_sha256": "828a44d35fc4b0f40e413547762b5433c7d0e60d35aa084719656acf7eaf1e59",
+  "profile_matches_reference_paths_and_counters": true,
+  "families": {
+    "random": {
+      "maps": 24,
+      "queries": 96,
+      "mean_total_ms": {
+        "manhattan": 0.12567752067601154,
+        "learned_reference": 0.5229852261739628,
+        "learned_profiled": 0.5255589094304014
+      },
+      "profile_components_ms": {
+        "input": 0.023598096959176473,
+        "cnn": 0.3016762105592837,
+        "output": 0.007022509938299966,
+        "search": 0.18465409266354982,
+        "other": 0.008607999310091449
+      },
+      "profile_component_percent": {
+        "input": 4.490095503233309,
+        "cnn": 57.40102682042612,
+        "output": 1.3361984379469343,
+        "search": 35.134803986802766,
+        "other": 1.6378752515908757
+      },
+      "profile_over_reference_map_ratio": 1.006014670316425,
+      "profile_over_reference_95ci": [
+        0.9933973104061659,
+        1.0183271604613868
+      ],
+      "unprofiled_learned_over_manhattan_ratio_of_means": 4.16132673019692,
+      "search_only_over_manhattan_ratio_of_means": 1.4692690599743452,
+      "remaining_time_budget_ms": -0.05897657198753828
+    },
+    "walls": {
+      "maps": 24,
+      "queries": 96,
+      "mean_total_ms": {
+        "manhattan": 0.34587239679240156,
+        "learned_reference": 0.6296093033597572,
+        "learned_profiled": 0.6321037678086819
+      },
+      "profile_components_ms": {
+        "input": 0.023321145514879998,
+        "cnn": 0.29649303360201884,
+        "output": 0.007242989643903759,
+        "search": 0.2963246164047935,
+        "other": 0.008721982643085843
+      },
+      "profile_component_percent": {
+        "input": 3.6894489010447695,
+        "cnn": 46.905753248374566,
+        "output": 1.14585452781164,
+        "search": 46.87910933232749,
+        "other": 1.3798339904415369
+      },
+      "profile_over_reference_map_ratio": 1.004024036380548,
+      "profile_over_reference_95ci": [
+        0.9961338874838572,
+        1.0123226524727975
+      ],
+      "unprofiled_learned_over_manhattan_ratio_of_means": 1.8203514047339815,
+      "search_only_over_manhattan_ratio_of_means": 0.8567454909755419,
+      "remaining_time_budget_ms": 0.04954778038760804
+    }
+  },
+  "raw_sha256": "f755b03e7f504305e9be979e8d161e09fdb2ab7261e6b8da61acc073e002846d"
+}

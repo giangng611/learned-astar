@@ -1,0 +1,349 @@
+{
+  "stage": "frozen_frontier_fresh_map_test",
+  "trained": false,
+  "training_seeds": 1,
+  "fresh_inference_per_query": true,
+  "timer": "external_call",
+  "maps": 120,
+  "timed_queries": 9600,
+  "checkpoint_sha256": "828a44d35fc4b0f40e413547762b5433c7d0e60d35aa084719656acf7eaf1e59",
+  "raw_sha256": "ebc6bd38fa6138ae5e196b6463c98605c3ff03e5d4a070f32ac90d9a8f8a5484",
+  "families": {
+    "random_32": {
+      "maps": 30,
+      "methods": {
+        "manhattan": {
+          "mean_total_ms": 0.09947812359314412,
+          "mean_expanded": 47.65833333333333,
+          "mean_reexpanded": 0.0,
+          "queries": 120,
+          "reachable_queries": 119,
+          "optimal_paths": 119,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 119,
+            "no_path": 1
+          }
+        },
+        "weighted_1.5": {
+          "mean_total_ms": 0.07941767544252798,
+          "mean_expanded": 35.61666666666667,
+          "mean_reexpanded": 0.4083333333333333,
+          "queries": 120,
+          "reachable_queries": 119,
+          "optimal_paths": 93,
+          "mean_path_ratio": 1.0197635462446815,
+          "max_path_ratio": 1.2,
+          "statuses": {
+            "found": 119,
+            "no_path": 1
+          }
+        },
+        "bfs": {
+          "mean_total_ms": 0.3516479244960162,
+          "mean_expanded": 397.31666666666666,
+          "mean_reexpanded": 0.0,
+          "queries": 120,
+          "reachable_queries": 119,
+          "optimal_paths": 119,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 119,
+            "no_path": 1
+          }
+        },
+        "learned": {
+          "mean_total_ms": 0.574404168582987,
+          "mean_expanded": 74.50833333333334,
+          "mean_reexpanded": 0.6916666666666667,
+          "queries": 120,
+          "reachable_queries": 119,
+          "optimal_paths": 119,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 119,
+            "no_path": 1
+          }
+        }
+      },
+      "paired_differences": {
+        "total_ms": {
+          "mean_learned_minus_manhattan": 0.4749260449898429,
+          "whole_map_95ci": [
+            0.4072805456113808,
+            0.5839469692849282
+          ]
+        },
+        "expanded": {
+          "mean_learned_minus_manhattan": 26.85,
+          "whole_map_95ci": [
+            13.874583333333334,
+            41.600208333333335
+          ]
+        },
+        "reexpanded": {
+          "mean_learned_minus_manhattan": 0.6916666666666667,
+          "whole_map_95ci": [
+            0.2997916666666667,
+            1.25
+          ]
+        }
+      }
+    },
+    "random_64": {
+      "maps": 30,
+      "methods": {
+        "manhattan": {
+          "mean_total_ms": 0.2475479142352318,
+          "mean_expanded": 124.01666666666667,
+          "mean_reexpanded": 0.0,
+          "queries": 120,
+          "reachable_queries": 119,
+          "optimal_paths": 119,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 119,
+            "no_path": 1
+          }
+        },
+        "weighted_1.5": {
+          "mean_total_ms": 0.1329676883566814,
+          "mean_expanded": 63.05833333333333,
+          "mean_reexpanded": 1.35,
+          "queries": 120,
+          "reachable_queries": 119,
+          "optimal_paths": 75,
+          "mean_path_ratio": 1.0274336088698464,
+          "max_path_ratio": 1.2692307692307692,
+          "statuses": {
+            "found": 119,
+            "no_path": 1
+          }
+        },
+        "bfs": {
+          "mean_total_ms": 1.2788909666899901,
+          "mean_expanded": 1526.4,
+          "mean_reexpanded": 0.0,
+          "queries": 120,
+          "reachable_queries": 119,
+          "optimal_paths": 119,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 119,
+            "no_path": 1
+          }
+        },
+        "learned": {
+          "mean_total_ms": 1.6398694317710276,
+          "mean_expanded": 250.14166666666668,
+          "mean_reexpanded": 26.091666666666665,
+          "queries": 120,
+          "reachable_queries": 119,
+          "optimal_paths": 92,
+          "mean_path_ratio": 1.0159735285036906,
+          "max_path_ratio": 1.186046511627907,
+          "statuses": {
+            "found": 119,
+            "no_path": 1
+          }
+        }
+      },
+      "paired_differences": {
+        "total_ms": {
+          "mean_learned_minus_manhattan": 1.3923215175357957,
+          "whole_map_95ci": [
+            1.2870967787239351,
+            1.5005499314065673
+          ]
+        },
+        "expanded": {
+          "mean_learned_minus_manhattan": 126.125,
+          "whole_map_95ci": [
+            69.48729166666666,
+            178.10041666666663
+          ]
+        },
+        "reexpanded": {
+          "mean_learned_minus_manhattan": 26.091666666666665,
+          "whole_map_95ci": [
+            17.108125,
+            36.11749999999999
+          ]
+        }
+      }
+    },
+    "walls_32": {
+      "maps": 30,
+      "methods": {
+        "manhattan": {
+          "mean_total_ms": 0.37648370732010034,
+          "mean_expanded": 214.425,
+          "mean_reexpanded": 0.0,
+          "queries": 120,
+          "reachable_queries": 120,
+          "optimal_paths": 120,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 120,
+            "no_path": 0
+          }
+        },
+        "weighted_1.5": {
+          "mean_total_ms": 0.36615482240449637,
+          "mean_expanded": 212.53333333333333,
+          "mean_reexpanded": 13.166666666666666,
+          "queries": 120,
+          "reachable_queries": 120,
+          "optimal_paths": 119,
+          "mean_path_ratio": 1.0002008032128513,
+          "max_path_ratio": 1.0240963855421688,
+          "statuses": {
+            "found": 120,
+            "no_path": 0
+          }
+        },
+        "bfs": {
+          "mean_total_ms": 0.3671597553572307,
+          "mean_expanded": 429.96666666666664,
+          "mean_reexpanded": 0.0,
+          "queries": 120,
+          "reachable_queries": 120,
+          "optimal_paths": 120,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 120,
+            "no_path": 0
+          }
+        },
+        "learned": {
+          "mean_total_ms": 0.7141346951054098,
+          "mean_expanded": 161.11666666666667,
+          "mean_reexpanded": 2.433333333333333,
+          "queries": 120,
+          "reachable_queries": 120,
+          "optimal_paths": 116,
+          "mean_path_ratio": 1.0014474146083807,
+          "max_path_ratio": 1.0740740740740742,
+          "statuses": {
+            "found": 120,
+            "no_path": 0
+          }
+        }
+      },
+      "paired_differences": {
+        "total_ms": {
+          "mean_learned_minus_manhattan": 0.33765098778530955,
+          "whole_map_95ci": [
+            0.28015328134642914,
+            0.40976322424588335
+          ]
+        },
+        "expanded": {
+          "mean_learned_minus_manhattan": -53.30833333333333,
+          "whole_map_95ci": [
+            -74.000625,
+            -34.02020833333336
+          ]
+        },
+        "reexpanded": {
+          "mean_learned_minus_manhattan": 2.433333333333333,
+          "whole_map_95ci": [
+            1.2916666666666667,
+            3.841874999999999
+          ]
+        }
+      }
+    },
+    "walls_64": {
+      "maps": 30,
+      "methods": {
+        "manhattan": {
+          "mean_total_ms": 1.60858127346728,
+          "mean_expanded": 965.1333333333333,
+          "mean_reexpanded": 0.0,
+          "queries": 120,
+          "reachable_queries": 120,
+          "optimal_paths": 120,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 120,
+            "no_path": 0
+          }
+        },
+        "weighted_1.5": {
+          "mean_total_ms": 1.7466528069538374,
+          "mean_expanded": 1096.525,
+          "mean_reexpanded": 172.99166666666667,
+          "queries": 120,
+          "reachable_queries": 120,
+          "optimal_paths": 116,
+          "mean_path_ratio": 1.0007849610787782,
+          "max_path_ratio": 1.0476190476190477,
+          "statuses": {
+            "found": 120,
+            "no_path": 0
+          }
+        },
+        "bfs": {
+          "mean_total_ms": 1.2970822058074798,
+          "mean_expanded": 1543.9,
+          "mean_reexpanded": 0.0,
+          "queries": 120,
+          "reachable_queries": 120,
+          "optimal_paths": 120,
+          "mean_path_ratio": 1.0,
+          "max_path_ratio": 1.0,
+          "statuses": {
+            "found": 120,
+            "no_path": 0
+          }
+        },
+        "learned": {
+          "mean_total_ms": 2.5416756834601983,
+          "mean_expanded": 717.8166666666667,
+          "mean_reexpanded": 174.19166666666666,
+          "queries": 120,
+          "reachable_queries": 120,
+          "optimal_paths": 79,
+          "mean_path_ratio": 1.0112891416953529,
+          "max_path_ratio": 1.1224489795918366,
+          "statuses": {
+            "found": 120,
+            "no_path": 0
+          }
+        }
+      },
+      "paired_differences": {
+        "total_ms": {
+          "mean_learned_minus_manhattan": 0.9330944099929184,
+          "whole_map_95ci": [
+            0.7766209631275464,
+            1.0849436638697318
+          ]
+        },
+        "expanded": {
+          "mean_learned_minus_manhattan": -247.31666666666666,
+          "whole_map_95ci": [
+            -354.63458333333335,
+            -155.95666666666668
+          ]
+        },
+        "reexpanded": {
+          "mean_learned_minus_manhattan": 174.19166666666666,
+          "whole_map_95ci": [
+            121.92333333333333,
+            231.27499999999998
+          ]
+        }
+      }
+    }
+  }
+}
