@@ -1,6 +1,6 @@
 # Follow-up research results
 
-This experiment follows the [fixed plan](research_followup.md). It keeps the [first experiment](report.md) as the original baseline and evaluates new models on newly generated maps. Results below come from the saved measurements, rather than from the single-query terminal demo.
+This experiment follows the [fixed plan](research_followup.md). It keeps the [first experiment](report_original.md) as the original baseline and evaluates new models on newly generated maps. Results below come from the saved measurements, rather than from the single-query terminal demo.
 
 The network learned useful information about wall detours, but this round did not produce a faster replacement for Manhattan A*. On fresh wall maps, the seed-7 direct model has mean distance error 7.17 steps, compared with 18.67 for Manhattan. The selected three-seed configuration takes 0.936 ms per query versus 0.337 ms for Manhattan A*, and returns an optimal path in 65.2% of wall queries. It had already failed the validation quality gate.
 

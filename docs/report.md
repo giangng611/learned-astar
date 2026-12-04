@@ -1,143 +1,207 @@
 # Learning Heuristics for A* Search with Obstacles
 
-This report records the original experiment. The [research synthesis](final_report.md) covers the later training, reuse, and landmark studies; the future-work suggestions below reflect the original stage.
+**Giang · Individual capstone · CSCI 4550 · University of Georgia**
 
-CSCI/ARTI 4550/6550 · University of Georgia
+**Draft for feedback · December 4, 2026**
+
+## Abstract
+
+This project investigates whether a small neural network can help A* account for walls when estimating the distance to a goal. I compare search effort, complete query time, and path quality separately. The initial distance-only model did not improve over Manhattan A*. Follow-up experiments tested learned tie ordering, smaller networks, prediction reuse, and training on comparisons between queued cells. The final evaluation froze one eight-channel model before generating 120 new maps. On wall maps, it reduced mean expansions by 24.9% at size 32×32 and 25.6% at size 64×64. However, complete query time was 1.90 and 1.58 times Manhattan's time, and some returned paths were longer than optimal. Random-map results were worse in both expansions and runtime. The evidence supports useful search guidance on the tested wall layouts, but not an overall speed advantage. Runtime profiling and controlled follow-ups identify limitations and motivate further work on cheaper guidance with explicit path-quality requirements.
 
 ## 1. Research question
 
-A* uses the cost of reaching a cell and an estimate of the remaining distance to decide what to explore next. On a four-direction grid, Manhattan distance is a simple estimate: it adds the horizontal and vertical distance to the goal. It is inexpensive to calculate and gives a lower bound when every move costs one. However, it ignores obstacles. A wall can force a long detour even when the goal looks close.
+A navigation map can contain two locations that look close but require a long route around a wall. Manhattan distance counts horizontal and vertical steps to the goal without considering that detour. It is cheap to calculate and works well with A*, which makes it a strong baseline rather than an easy target.
 
-This project asks whether a small neural network can use obstacle information to provide a more useful estimate. There are three questions. Does the learned heuristic reduce the number of expanded cells? Does it reduce total query time after including the network? How much does the returned path differ from a shortest path? We also test whether the same model works when the map size, obstacle density, or obstacle arrangement changes.
+The question is whether learned obstacle information can improve the search process enough to repay the cost of prediction. Three outcomes matter: how much search work the method performs, how long a complete query takes, and whether the returned route is shortest. Improving one outcome does not imply improvement in the others. In particular, fewer expansions can come with longer paths or slower execution.
 
-These questions need separate measurements. A model can expand fewer cells but still be slower because inference takes time. It can also appear efficient by accepting longer paths. We therefore compare search effort, runtime, path quality, and success together. The goal is an empirical comparison under a clear setup, rather than a claim that adding a neural network must improve search.
+This report combines the original experiment with the later research and the frozen-model test used in the presentation. The original report remains available as `docs/report_original.md`. Results from different runs are identified separately because their timings, models, and workloads are not interchangeable.
 
-## 2. Related work
+<!-- pagebreak -->
 
-The project follows the basic A* idea of combining distance traveled with a heuristic estimate of remaining cost. Hart, Nilsson, and Raphael introduced its formal foundation in 1968 [1]. Weighted heuristic search provides another way to change the balance between exploring carefully and following the heuristic [2]. This makes Weighted A* an important baseline: a learned model should be compared with an inexpensive adjustment to an existing method, as well as with ordinary A*.
+## 2. Search concepts and related work
 
-Learning a heuristic is not a new research direction. Takahashi and colleagues studied neural networks for estimating planning heuristics and considered how the training loss affects their usefulness [3]. Bhardwaj and colleagues instead trained a policy to choose which search node to expand by imitating an oracle [4]. Yonetani and colleagues developed Neural A*, combining a convolutional encoder with a differentiable version of A* so that the planner can be trained end to end [5].
+A* chooses a queued cell using `f = g + h`, where `g` is the cost already traveled and `h` estimates the remaining cost [1]. In this project, moves go up, down, left, or right and each move costs one. Manhattan distance is a lower bound on the remaining route cost. With the implemented search rules, Manhattan A* returns a shortest path. Optimal path length does not mean minimum execution time among all implementations.
 
-Our implementation is deliberately smaller in scope. The CNN learns exact distances from supervised examples, and an ordinary A* implementation reads those predictions. We do not train through search or imitate expansion decisions. This separation makes the experiment easier to inspect, but it also means the training objective does not directly reward fewer expansions or faster queries. The contribution is the controlled comparison and the analysis of its limits, rather than a new search algorithm or a reproduction of those papers.
+An **expansion** occurs when search processes a queued cell and inspects its free neighbors to update possible routes. The counter includes repeated expansions of the same cell. Stale queue entries and stopping at the goal do not increment it. Fewer expansions can reduce neighbor checks and queue updates, but expansion count is not a direct measurement of time.
 
-## 3. Maps and exact distances
+Weighted A* uses `g + w × Manhattan`, with `w > 1`, to favor the heuristic more strongly [2]. It provides an inexpensive speed-quality comparison. BFS is another useful control on these unit-cost grids. It can expand more cells while remaining fast because its per-cell operations are simpler.
 
-The main experiment uses 32×32 grids with four-direction movement, fixed obstacles, and unit move cost. The complete map is available before a query starts. Half the maps in each main split have 10% obstacles and half have 25%. The generator selects exactly the rounded requested number of blocked cells, without replacement.
+Learning search guidance has established precedents. Takahashi et al. studied neural heuristic estimation and the choice of training loss [3]. Bhardwaj et al. learned which search node to expand by imitating an oracle [4]. Yonetani et al. combined a convolutional encoder with differentiable A* for end-to-end training [5]. My implementation uses a supervised CNN and an ordinary search loop. The later frontier objective learns preferences between queued cells, but it neither differentiates through A* nor reproduces those full algorithms.
 
-There are 1,200 training maps, 200 validation maps, and 300 main test maps. Training and validation use two distinct free goals per map, giving 2,400 training examples and 400 validation examples. Each test map has one free goal and four different free starts, giving 1,200 main queries. Four additional test sets have 150 maps and 600 queries each: 32×32 with 40% obstacles, 16×16 with 25%, 64×64 with 25%, and 32×32 wall layouts. Wall maps contain long barriers with gaps, rotated to vary their direction. Their density is recorded rather than forced to equal a random-map density.
+![Figure 1. Actual 32×32 test layouts illustrate random obstacles and walls with gaps. Black cells are blocked. The first layout of each family in the frozen manifest was selected without looking at search outcomes.](../results/presentation_summary/environment_examples.png)
 
-We split whole obstacle layouts. A layout and its rotations have a shared group identifier, and repeated groups are rejected across all splits. This prevents goals or cells from the same map from leaking between development and evaluation. The generator records map seeds, dimensions, actual density, reachable fractions, layout identifiers, and file checksums. All 2,300 layouts were distinct and had enough free cells for their assigned endpoints.
+<!-- pagebreak -->
 
-Endpoints are sampled without checking whether a route exists. Keeping unreachable queries matters because excluding them would change the task being measured. Reverse BFS starts at the goal and labels every reachable free cell with its shortest distance. Blocked cells use a separate marker from unreachable free cells. Both kinds are excluded from the training loss. Labels are checked independently through local distance conditions: the goal is zero, adjacent reachable distances differ by at most one, and every positive distance has a neighbor one step closer.
+## 3. Model inputs and training
 
-## 4. Model and training
+The model receives the complete obstacle map and a goal. It does not generate the map or output a route. The start is supplied separately to A*. The five input planes contain obstacle occupancy, a goal marker, signed row and column offsets from the goal, and Manhattan distance. Row and column offsets are scaled by their corresponding dimension minus one. Distance targets use `max(H + W - 2, 1)` as their scale. Targets are not clipped because obstacle detours can exceed this value.
 
-The CNN receives five channels for each map-goal example: obstacle occupancy, a goal marker, signed row offset from the goal, signed column offset, and Manhattan distance. Row and column offsets are divided by the corresponding dimension minus one. Distances are divided by the sum of those dimension spans, with a minimum scale of one. Targets are not clipped, so routes that take long detours can exceed one after normalization.
+Reverse BFS provides the exact remaining distance to the goal at each reachable free cell. Blocked and unreachable cells are excluded from the training loss. These exact labels are available during training and evaluation checks, not as inputs to the learned method during timed test searches.
 
-The network contains five 3×3 convolution layers with 32 channels and ReLU activations. Their dilation values are 1, 2, 4, 8, and 16. Padding preserves the grid dimensions. A final 1×1 convolution and Softplus produce one nonnegative estimate per cell. The network has 38,497 parameters and a theoretical 63×63 receptive field. It accepts different input sizes, although accepting a larger grid does not guarantee accurate predictions on it.
+The selected network uses five 3×3 convolution blocks with ReLU activations and dilations 1, 2, 4, 8, and 16. A final 1×1 convolution with Softplus produces nonnegative distance estimates. Eight hidden channels give 2,713 parameters. These eight channels are internal features, distinct from the five input planes. The theoretical receptive field is 63×63, which does not guarantee accurate behavior on larger maps.
 
-Training uses Smooth L1 loss on reachable free cells. We first average the loss within each map-goal example and then across the batch. This keeps a map with a small reachable region from receiving less weight merely because it has fewer valid labels. Training uses Adam, learning rate 0.001, batch size 16, and seeds 7, 17, and 27. Each seed has a maximum of 40 epochs, with early stopping after ten epochs without validation improvement. The lowest validation-loss checkpoint is saved for each seed.
+The training objective combines three terms: distance loss, route loss with weight 0.02, and frontier-comparison loss with weight 0.02. Smooth L1 distance loss is averaged within each map-goal example. Route training rewards neighboring moves that reduce the exact remaining distance. Frontier training compares cells waiting in the same Manhattan A* queue using their queued `g` plus exact remaining distance. It favors a cell with a minimum teacher score over a sampled cell with a larger score. Ties and unreachable candidates are excluded. The pair loss uses `softplus(predicted positive score - predicted negative score)`.
 
-The epoch budget and four-thread CPU training setting were fixed after a small separate pilot and a throughput check. Final test measurements were not used to adjust them. Training reads only the training and validation splits. Each checkpoint records its dataset checksum and development layout groups, and evaluation rejects overlap with held-out maps. This makes the separation check part of the executable workflow, rather than just a convention.
+| Selected continuation setting | Value |
+| --- | --- |
+| Parent model | Existing eight-channel, seed-7 route-trained CNN |
+| Continuation maps | 512: 256 walls and 256 random |
+| Diagnostic validation maps | 32 existing development maps |
+| Optimizer | Adam, learning rate 0.0002 |
+| Batch and budget | Batch size 16, five epochs, 160 updates |
+| Checkpoint rule | Fixed final epoch for each matched branch |
 
-## 5. Search and measurement
+The 512 maps come from an existing training split already used during parent-model development. They are not an additional independent training population. Each map supplies one goal and traces from two starts, with up to eight sampled frontiers per start and eight comparisons per frontier. A matched control uses the same parent and update budget without the frontier term. The final fresh test evaluates only the selected candidate, so it cannot by itself isolate the frontier loss as the cause of its advantage over Manhattan.
 
-We compare BFS, Dijkstra, Manhattan A*, Weighted A* with weights 1.25, 1.5, and 2.0, and learned A* for each of the three trained seeds. The priority-queue methods share one search loop. They order entries by estimated total cost, then prefer larger distance traveled when priorities tie, and finally use insertion order. They skip stale queue entries and allow reopening after finding a lower-cost route to a cell.
+At query time, predictions return to distance units, the goal estimate is set to zero, and the shared search loop uses `g + predicted distance`. Predictions change priority but never remove valid neighbors. Because they can overestimate, this direct learned method has no shortest-path guarantee.
 
-For learned A*, the model predicts a full distance map once per query. Predictions are converted back to distance units, and the goal estimate is set to zero. The search then looks up the prediction for each cell. The model cannot declare an obstacle or remove a valid neighbor; it only changes the priority. Because its estimate can exceed the true remaining distance, the returned route has no optimality guarantee. Every returned path is checked for valid endpoints, free cells, adjacent steps, and reported cost. Baseline costs are checked against exact labels, including the expected Weighted A* bound.
+<!-- pagebreak -->
 
-Every query is run five times per method after warm-up, with shuffled method order. Query timing uses one CPU thread. The learned timer includes input preparation, a fresh model prediction, search, and path reconstruction. Predictions are not reused between timing repetitions. Model loading is measured separately. Reference BFS, validation, data loading, and saving results are outside query timing. Each run has a soft five-second limit and a limit of one million expansions; reaching a limit is recorded as an incomplete attempt.
+## 4. Evaluation design
 
-We take the median timing repetition for each query and report means, medians, quartiles, and slow cases across queries. Completion-time summaries exclude incomplete attempts, while attempted time and status remain available. Reachable-query success and unreachable-query correctness have separate denominators. Path ratios use successful queries with positive optimal cost. The start and goal are always different in evaluation.
+The final test froze the selected checkpoint and configuration before generating new maps. It excludes all 7,016 earlier layout groups, including rotated duplicates. This prevents reuse of earlier layouts, but does not make the generators themselves new. Random maps use 10% or 25% obstacles. Wall maps use long barriers with gaps and varying orientation. The selected model was developed on 32×32 maps; 64×64 maps test size transfer.
 
-Paired ratios compare methods on the same query. For uncertainty, we average within maps and use 2,000 bootstrap samples of whole maps. The combined learned estimate averages the three seeds within each map before resampling. Individual seeds are also reported. These intervals describe variation across maps for the saved models; they do not estimate every possible training outcome or machine. In particular, five timing repetitions are not five independent test queries. The complete records remain available so that aggregate results can be checked.
+| Test component | Setting |
+| --- | --- |
+| Families | Random 32, walls 32, random 64, walls 64 |
+| Map count | 30 per family, 120 total |
+| Queries | Four starts and one goal per map, 480 total |
+| Methods | Manhattan A*, Weighted A* 1.5, BFS, learned A* |
+| Repetitions | Five shuffled repetitions, 9,600 executions |
+| Execution | One CPU thread, fresh inference per learned query |
 
+Endpoints are sampled without filtering out unreachable cases. Of the 480 queries, 478 were reachable and two were unreachable. All methods found every reachable goal and correctly reported the two unreachable cases. No query ended at a time or expansion limit. Correct reachability is reported separately from returning the shortest route.
 
-## 6. Recorded results
+The priority-queue methods share a search loop, prefer larger `g` when primary priorities tie, skip stale entries, and allow reopening when a cheaper route is found. All returned paths are checked for endpoints, legal moves, blocked cells, and reported cost. Exact BFS labels provide the reference cost. Weighted A* results are checked against the configured bound.
 
-The full evaluation contains 900 held-out maps, 3,600 queries, nine method settings, and five timing repetitions, giving 162,000 timed runs. The main test contains 300 maps and 1,200 queries. The remaining 600 maps are the four generalization sets. Training finished before query evaluation began.
+Complete learned-query time includes input preparation, a fresh CNN prediction, output conversion, search, and path reconstruction. Model loading, warm-up, training, data reads, reference labels, verification, and saving evidence are outside the timer. These are resident-model timings, not application startup measurements. Five repetitions reduce timing noise; they are not five independent queries.
 
-Training took 18.73 minutes in total. All three seeds ran for 40 epochs. The selected epochs were 36, 36, 40 for seeds 7, 17, and 27, respectively. Their best validation losses were 0.000604, 0.000602, 0.000635. These losses are measured in normalized distance units and should not be read as errors in grid moves.
+For each query, the summary uses the repetition with median total time. It averages queries within maps and maps within families. Time and expansion means include completed no-path searches. Path-quality statistics use reachable queries. In the final-result tables, relative changes and runtime ratios divide family means. Earlier experiments sometimes use means of paired ratios, which are different statistics and are labeled as such.
 
-![Validation loss](../results/figures/training.png)
+Pointwise 95% intervals use 2,000 bootstrap resamples of whole maps, preserving paired method results. They describe variation across the sampled maps for the saved model. They do not estimate uncertainty across training seeds or computers. The saved environment records macOS 15.7.3 on ARM, Python 3.14.3, NumPy 2.5.4, and PyTorch 2.15.0. The later fresh test uses one trained seed, even though the original study used three.
 
-Of the 1,200 main queries, 1184 had a valid route and 16 were unreachable. The following table uses the median timing repetition for each query and then takes arithmetic means. The learned row gives equal weight to the three seeds. Path statistics use found paths; time and expansion statistics include completed unreachable searches.
+<!-- pagebreak -->
 
-| Method | Mean ms | Median ms | Mean expanded | Mean path / optimal | Optimal found paths |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| BFS | 0.665 | 0.660 | 427.1 | 1.000 | 100.0% |
-| Dijkstra | 1.134 | 1.118 | 427.1 | 1.000 | 100.0% |
-| Manhattan A* | 0.167 | 0.115 | 48.2 | 1.000 | 100.0% |
-| Weighted A* 1.25 | 0.142 | 0.107 | 41.3 | 1.008 | 88.8% |
-| Weighted A* 1.5 | 0.131 | 0.101 | 37.7 | 1.022 | 76.4% |
-| Weighted A* 2.0 | 0.128 | 0.099 | 36.4 | 1.039 | 65.7% |
-| Learned, three seeds | 2.529 | 2.325 | 70.6 | 1.001 | 98.3% |
+## 5. What the earlier experiments established
 
-![Main comparison](../results/figures/main_comparison.png)
+The first experiment trained a 32-channel, 38,497-parameter distance-only CNN with three seeds. Its main test used 300 random maps and 1,200 queries. Averaged across the seeds, learned A* took 2.529 ms and expanded 70.6 cells, compared with 0.167 ms and 48.2 expansions for Manhattan A*. It returned optimal paths on 98.3% of found main-test paths. Its wall generalization set also showed more expansions than Manhattan. Those findings apply to the original model and should not replace the later wall result.
 
-There were 0 query-method cases with incomplete or mixed-limit outcomes across the evaluated splits. The saved summary gives reachable success, unreachable correctness, and every status separately for each method. It also contains quartiles, 95th percentiles, maximum times, and reopening counts.
+The follow-ups examined several possible explanations:
 
-For the learned method, the mean paired runtime ratio relative to Manhattan A* was 34.121 [31.160, 37.774], and the expansion ratio was 1.629 [1.549, 1.702]. Brackets show the 95% map-bootstrap interval. These averages compare matched queries within maps. They differ from dividing the two overall mean times, because the latter gives more influence to queries with large baseline runtimes.
+| Study | Finding and implication |
+| --- | --- |
+| Route training and safe ties | On fresh 32×32 maps, reachable-query expansion ratios were 0.928 on random maps and 0.953 on walls. Keeping Manhattan as the primary priority preserved shortest paths, but prediction cost prevented a runtime win. |
+| Smaller networks | Widths of 8 and 4 reduced inference cost relative to 16 channels. All remained slower than the matched Manhattan baseline. Smaller size did not guarantee stronger ordering. |
+| Prediction reuse | At 128 starts sharing a wall-map goal, the eight-channel time ratio was 1.001 [0.981, 1.019] versus prepared Manhattan. This was near parity, not an established speedup. |
+| Ordering-limit diagnostic | With Manhattan priorities fixed, exact-information tie ordering saved at most 5.3% on the measured wall-32 queries and 4.3% on wall-64. This motivated testing changes to the primary priority. |
 
+The tie-ordering limits apply to the measured validation queries and queue rules, not to all possible A* variants. Additional mixed-data training lowered loss without passing the planned runtime gate. This helped avoid treating lower prediction loss as sufficient evidence of better search.
 
-## 7. Generalization and prediction error
+Separate extensions examined classical landmarks and choosing a method for a known workload. On-demand landmark scores improved changing-goal wall workloads in a fresh classical-method test, while reused reverse BFS remained strong when many starts shared a goal. These results showed that preparation cost and goal reuse matter. They do not establish a neural speed advantage. A 99-parameter method selector was also tested in development. Its initial validation estimate was 9.527 ms per batch versus 9.506 ms for a fixed rule, so that pilot did not establish an advantage over the rule. These were recombined timing estimates rather than live end-to-end selector measurements.
 
-The next table shows the combined learned method on each condition. Time and expansion ratios compare it with Manhattan A* on the same queries, with the three models averaged inside each map. A value above one means more time or search work. The path ratio compares the returned cost with the exact shortest cost. The route count belongs to the underlying queries and is counted once, not once per model.
+The frontier study returned to the original learned-heuristic objective. The first 128-map continuation did not establish an improvement over its continued-training control. The broader 512-map continuation retained the same 160-update budget and produced the candidate evaluated below. These development choices explain the research path; the final test supports the selected method's measured behavior, not a causal claim that one added loss alone produced the result.
 
-| Condition | Reachable queries | Time / A* [95% CI] | Expansions / A* [95% CI] | Mean path / optimal |
+<!-- pagebreak -->
+
+## 6. Final test: search effort and runtime
+
+The selected CNN used fewer expansions on both wall families and more on both random families. At size 32, wall means decreased from 214.43 to 161.12 expansions. At size 64, they decreased from 965.13 to 717.82. The paired differences were -53.31 [-74.00, -34.02] and -247.32 [-354.63, -155.96] expansions. Both whole-map intervals remained below zero.
+
+![Figure 2. Mean expansions per query on the 120 fresh test maps. Counts include repeated expansions and completed unreachable searches. Lower means less measured search work.](../results/presentation_summary/expansions.png)
+
+| Family | Expansion change | Manhattan ms | Learned ms | Time ratio |
 | --- | ---: | ---: | ---: | ---: |
+| Random 32×32 | +56.3% | 0.099 | 0.574 | 5.77× |
+| Walls 32×32 | -24.9% | 0.376 | 0.714 | 1.90× |
+| Random 64×64 | +101.7% | 0.248 | 1.640 | 6.62× |
+| Walls 64×64 | -25.6% | 1.609 | 2.542 | 1.58× |
 
-| 32×32 main | 1184 / 1200 | 34.121 [31.160, 37.774] | 1.629 [1.549, 1.702] | 1.001 |
-| 32×32, 40% obstacles | 226 / 600 | 58.912 [47.922, 69.984] | 1.098 [1.065, 1.137] | 1.005 |
-| 16×16, 25% obstacles | 573 / 600 | 24.774 [22.476, 27.235] | 1.266 [1.218, 1.321] | 1.002 |
-| 64×64, 25% obstacles | 586 / 600 | 56.706 [48.373, 66.119] | 2.827 [2.644, 3.017] | 1.017 |
-| 32×32, walls | 600 / 600 | 19.427 [16.750, 22.467] | 1.259 [1.211, 1.314] | 1.001 |
+Despite the wall expansion reduction, the learned method remained slower in every family. Wall time differences were +0.338 ms [0.280, 0.410] at size 32 and +0.933 ms [0.777, 1.085] at size 64. These intervals support a runtime disadvantage in this run. The result therefore supports a reduction in measured search work on wall layouts, not an overall performance win.
 
-![Generalization](../results/figures/generalization.png)
+<!-- pagebreak -->
 
-Prediction errors were calculated on reachable free cells, first within each map and then across maps. Overestimate frequency counts estimates greater than the exact distance by more than a small numerical tolerance. The correlation column compares each map's mean absolute error with its mean expansion ratio relative to Manhattan A*. It is a descriptive association, not evidence that changing error alone causes a change in search effort.
+## 7. Final test: path quality and classical controls
 
-| Seed | MAE, moves | RMSE, moves | Overestimate frequency | Error–expansion correlation |
-| --- | ---: | ---: | ---: | ---: |
+Finding a route and finding the shortest route are different outcomes. Manhattan and BFS returned optimal paths on every reachable query. The learned method returned 116/120 optimal wall paths at size 32 but only 79/120 at size 64. The corresponding optimal fractions were 96.7% and 65.8%. Its earlier development result of 96/96 optimal wall paths was an observation, not a guarantee.
 
-| 7 | 1.301 | 1.849 | 51.8% | -0.346 |
-| 17 | 1.413 | 1.927 | 59.4% | -0.289 |
-| 27 | 1.380 | 1.936 | 47.2% | -0.381 |
+![Figure 3. Optimal returned paths among reachable queries. Labels give counts, while the vertical axis gives percentages. The horizontal reference is Manhattan's 100% optimal fraction.](../results/presentation_summary/path_quality.png)
 
-![Distance prediction example](../results/figures/distance_example.png)
+| Family | Learned optimal | Mean excess length | Worst excess length |
+| --- | ---: | ---: | ---: |
+| Random 32×32 | 119/119 | 0.000% | 0.00% |
+| Walls 32×32 | 116/120 | 0.145% | 7.41% |
+| Random 64×64 | 92/119 | 1.597% | 18.60% |
+| Walls 64×64 | 79/120 | 1.129% | 12.24% |
 
-The example above uses the first main-test map and first start in the manifest, with seed 7 fixed in advance. It was not selected for an unusually good outcome. Exact and predicted distance maps use the same color scale. Masked cells are blocked or unreachable, and the path panel shows the actual returned routes. This example explains the model output; aggregate measurements support the performance comparison.
+A small mean excess can hide individual detours. Consequently, the wall expansion reduction is not an equal-quality comparison. It would be misleading to claim the method simply does the same job with 25% less work.
 
-## 8. Interpretation and limitations
+All three classical controls had lower mean runtime than learned A* in every family. On walls 32, Weighted A* 1.5 took 0.366 ms and BFS 0.367 ms, compared with 0.714 ms for the CNN. On walls 64, they took 1.747 and 1.297 ms, compared with 2.542 ms. BFS expanded more cells but remained faster. This illustrates why expansions cannot substitute for complete timing. Here BFS runs separately for each query; it is not the earlier cached reverse-BFS policy.
 
-The learned heuristic did not improve the main search comparison. Its mean query time was 2.529 ms, compared with 0.167 ms for Manhattan A*, and it expanded 70.6 cells rather than 48.2. This result cannot be explained only by inference overhead: even before considering runtime, the learned priority order required more expansions. BFS and Dijkstra expanded many more cells, but their inexpensive operations still gave lower mean times than the learned method on these small grids.
+<!-- pagebreak -->
 
-Path quality was a stronger part of the learned result. Across the three seeds, 98.3% of found main-test paths were optimal, and the mean cost ratio was 1.0014. However, the largest observed ratio was 1.333. A high optimal fraction does not create a guarantee, and a small mean can hide a few substantial relative detours. Weighted A* at 1.5 offered a different tradeoff: it expanded 37.7 cells on average and took 0.131 ms, while its mean path ratio was 1.0219 and 76.4% of found paths were optimal. It was a useful inexpensive alternative when a somewhat longer path was acceptable.
+## 8. Runtime diagnosis and the meaning of the gain
 
-The model's mean absolute distance errors were about 1.3 to 1.4 moves on the main set. These values did not lead to better search ordering than Manhattan A*. One possible explanation is that many random-map routes are already close to Manhattan distance. The larger-g tie rule also lets ordinary A* follow promising equal-priority routes directly. Small continuous prediction errors can disturb those priorities. This is an interpretation, not a tested causal explanation; an ablation of tie rules or the training objective would be needed to separate the effects.
+A separate development profile used 24 wall maps and 96 wall queries. Its instrumented learned wrapper returned the same paths and counters as the unchanged implementation. Search and path reconstruction took about 0.296 ms, and the CNN took another 0.296 ms. Input, output, and other work added roughly 0.039 ms. Manhattan took 0.346 ms in that run. These component measurements explain a bottleneck; they must not be mixed with the fresh-test times as if they were one experiment.
 
-The negative error–expansion correlations do not mean inaccurate predictions improve search. Their expansion metric is relative to Manhattan A*, whose own effort changes across maps. Obstacle density, route length, and connectivity can affect both prediction error and that denominator. Even among the three seeds, a lower distance error did not give a simple ranking of search effort. This supports using actual query performance as the main evaluation rather than choosing a model from distance error alone.
+![Figure 4. Development wall-query runtime components. The learned search saving does not repay the cost of predicting the distance field. This profile is separate from the final test.](../results/presentation_summary/runtime_components.png)
 
-Generalization did not reverse the main conclusion. The learned method used more expansions and more paired query time in every condition. On 64×64 grids, the mean paired expansion ratio rose to 2.827, and the mean path ratio was about 1.017. The network accepts this size, but it was trained only on 32×32 maps and cannot view an entire larger map from every cell. Wall layouts also failed to produce an advantage, despite their longer detours. These observations limit the usefulness of this particular model; they do not establish that every learned planner would fail on these tasks.
+The difference between Manhattan's time and learned search alone was about 0.050 ms. That is the budget for all non-search work if search behavior stays fixed. The measured non-search work was about 0.336 ms. If only the CNN became faster and all other components stayed fixed, roughly 0.010 ms would remain for it. These are arithmetic break-even estimates from this profile, not evidence that such a speedup is attainable. On the profiled random maps, learned search alone was already slower than Manhattan.
 
-Connectivity helps explain the runtime ratios. In the 40% obstacle set, only 226 of 600 queries had a route. Some unsuccessful baseline searches ended after exploring a small component, whereas the CNN still predicted a full grid. Large paired ratios therefore do not necessarily mean long absolute delays. The learned mean time in that condition was 2.740 ms. Reporting route counts, absolute times, and paired ratios together gives a more useful picture than treating obstacle density as a direct measure of difficulty.
+Two bounded consistency-loss follow-ups addressed repeated expansions. At weight 0.002, repeated wall expansions fell by 26.1% versus the matched control, but total expansions rose by 3.15%, and the time interval crossed zero. The stronger weight also failed to improve overall wall search. These candidates were not selected for the fresh test. Reducing one diagnostic counter is insufficient when total work increases.
 
-All evaluated methods found routes on every reachable query and correctly reported no route for unreachable queries. No run reached a time or expansion limit. The learned median main-query time was 2.325 ms, its middle half ranged from 2.181 to 2.588 ms, and its 95th percentile was 3.595 ms. Timings came from one ARM Mac running macOS 15.7.3, Python 3.14.3, and PyTorch 2.15.0. They describe this implementation and environment, not a hardware-independent ranking of every possible implementation.
+The wall result is still worth studying because learned priorities reduced the number of search expansions on previously unused layouts. This identifies a useful behavior that a cheaper method might retain. It does not prove that the model reasons about walls in a particular way, or that reducing prediction cost will preserve its path quality. The latest test has no matched no-obstacle model, and the direct heuristic can trade away optimality. Future improvements remain hypotheses that need controlled tests.
 
-Model loading took approximately 17.9, 5.6, and 7.1 ms for seeds 7, 17, and 27. These were single startup measurements, not repeated latency estimates. Reverse BFS preprocessing averaged 1.112 ms per main map-goal, measured separately. Because several starts share a goal, reusing an exact distance map is a promising comparison for a different workload. The current experiment charges each query for a fresh learned prediction and does not claim an amortized advantage over cached exact distances. Reverse BFS time alone also excludes constructing a returned path, so it is not a complete additional pathfinder benchmark.
+<!-- pagebreak -->
 
-## 9. Conclusion and reproducibility
+## 9. Limitations, next experiments, and conclusion
 
-Under this setup, learning exact distances with a small supervised CNN preserved path quality reasonably well but did not improve speed or search effort. Manhattan A* was a stronger default, and Weighted A* offered a clear speed–path-length tradeoff. The experiment answered the research question with a negative result for the tested model, which is still useful: it shows why accurate-looking predictions and low training loss are insufficient evidence of a better search method.
+The final learned result covers one selected training seed, static synthetic grids, familiar generators, and one CPU environment. It does not establish performance on real navigation maps, dynamic obstacles, weighted terrain, or a different hardware stack. Excluding earlier layouts limits direct overlap but cannot remove similarity between maps from the same generator. Pointwise bootstrap intervals do not capture all uncertainty from model selection and repeated development decisions.
 
-The main limits are one architecture, a 40-epoch budget, three seeds, generated static maps, and one CPU environment. There was no broad hyperparameter search or direct optimization of search decisions. Further work could train a loss based on search behavior, include wall layouts and multiple grid sizes during development, or compare repeated queries to the same goal. Those choices should be developed on new validation data and assessed on a fresh test split, rather than tuned against the results reported here.
+Size transfer remains a weakness. The model accepts a 64×64 input, but its finite receptive field and 32×32 training may limit predictions. Those are possible explanations, not isolated causes. Likewise, the earlier one-seed no-obstacle diagnostic does not explain the final frontier model's wall result. A matched ablation of the selected training procedure would be needed before attributing that result specifically to obstacle input or the frontier objective.
 
-The repository saves configurations, dataset metadata, selected checkpoints, training histories, aggregate results, compressed query and map records, and figures. The raw timing file has 162,000 records and remains in the local experiment output. `scripts/run_experiment.py` rebuilds the complete workflow in a fresh directory. Correctness checks include 170 tests, exhaustive small-grid baseline comparisons, independent distance-label verification, checkpoint loading, leakage rejection, inference timing, and the interactive shell. The terminal demo accepts newly drawn maps and runs the saved models, which lets the presentation illustrate real behavior without requiring a separate graphical interface.
+The next study should begin with a bounded question. One option is whether a cheaper prediction mechanism can retain the wall expansion benefit. Another is whether selective guidance, used only on difficult queries or ambiguous decisions, can repay its selection cost. Both must include all preparation and decision time. A model that is faster only because it returns substantially longer paths would need an explicitly different claim.
+
+Before new training, I would fix a path-quality requirement and compare against Manhattan and a tuned inexpensive control on development data. Matched training budgets, multiple seeds, and a no-obstacle control would help separate architecture, objectives, and input information. A successful development candidate would then need another untouched test, ideally including a different wall generator. The completed fresh test should remain evidence rather than become the next tuning set.
+
+The capstone's main contribution is an empirical account of where learned guidance helps and where its cost dominates. The original distance-only model failed to improve either work or time. Safe tie ordering later preserved optimality but offered limited savings. The final direct model reduced wall expansions by about one quarter on new layouts, while inference overhead and path-quality loss prevented an overall improvement over the classical controls. This is sufficient to report a useful, bounded finding without presenting it as a new shortest-path algorithm or a general failure of learned search.
+
+For feedback, the main open questions are whether the wall expansion result is framed at the right strength, and which controlled follow-up would best distinguish useful obstacle information from a speed-quality tradeoff.
+
+<!-- pagebreak -->
+
+## 10. Evidence and reproducibility
+
+The repository retains configurations, checkpoint files, summary archives, figures, and experiment-specific notes. Full raw records remain in the local experiment-output directories; the compact presentation archive does not replace them. The original 162,000-run study and the later 9,600-run fresh test are separate datasets. Counts and conclusions should not be combined as one benchmark.
+
+| Evidence | Repository location |
+| --- | --- |
+| Original study | `docs/report_original.md`, `results/main/summary.json` |
+| Earlier research synthesis | `docs/final_report.md` and its linked archives |
+| Selected continuation protocol | `configs/frontier_diversity.toml` |
+| Frozen fresh-test protocol | `configs/frontier_fresh_test.toml` |
+| Fresh-test runner and verifier | `scripts/run_frontier_fresh_test.py` |
+| Archived final summary | `results/presentation_summary/data/fresh_test.json` |
+| Figure inputs and checksums | `results/presentation_summary/` |
+| Saved model for demonstration | `artifacts/checkpoints/frontier_selected/model.pt` |
+
+The fresh-test verifier regenerates layouts and endpoints, checks exclusions and file hashes, validates saved paths and repeated counters, and recomputes summaries. It does not train the model or rerun the timing benchmark. The terminal demonstration has both a benefit case and a regression case, selected from development data. It illustrates actual paths and counters, but its single-query timing is not evidence for a general speed claim.
+
+The selected model SHA-256 is:
+
+`828a44d35fc4b0f40e413547762b5433c7d0e60d35aa084719656acf7eaf1e59`
+
+The final raw-evidence SHA-256 is:
+
+`ebc6bd38fa6138ae5e196b6463c98605c3ff03e5d4a070f32ac90d9a8f8a5484`
 
 ## References
 
-1. Hart, P. E., Nilsson, N. J., and Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. *IEEE Transactions on Systems Science and Cybernetics*, 4(2), 100–107. [DOI](https://doi.org/10.1109/TSSC.1968.300136).
-2. Pohl, I. (1970). Heuristic search viewed as path finding in a graph. *Artificial Intelligence*, 1(3–4), 193–204. [DOI](https://doi.org/10.1016/0004-3702(70)90007-X).
-3. Takahashi, T., Sun, H., Tian, D., and Wang, Y. (2019). Learning heuristic functions for mobile robot path planning using deep neural networks. *ICAPS*, 29(1), 764–772. [Paper record](https://merl.com/publications/TR2019-072).
-4. Bhardwaj, M., Choudhury, S., and Scherer, S. (2017). Learning heuristic search via imitation. *PMLR*, 78, 271–280. [Paper](https://proceedings.mlr.press/v78/bhardwaj17a.html).
-5. Yonetani, R., Taniai, T., Barekatain, M., Nishimura, M., and Kanezaki, A. (2021). Path planning using Neural A* search. *PMLR*, 139, 12029–12039. [Paper](https://proceedings.mlr.press/v139/yonetani21a.html).
+1. Hart, P. E., Nilsson, N. J., and Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. *IEEE Transactions on Systems Science and Cybernetics*, 4(2), 100-107. [DOI](https://doi.org/10.1109/TSSC.1968.300136).
+
+2. Pohl, I. (1970). Heuristic search viewed as path finding in a graph. *Artificial Intelligence*, 1(3-4), 193-204. [DOI](https://doi.org/10.1016/0004-3702(70)90007-X).
+
+3. Takahashi, T., Sun, H., Tian, D., and Wang, Y. (2019). Learning heuristic functions for mobile robot path planning using deep neural networks. *ICAPS*, 29(1), 764-772. [Paper record](https://merl.com/publications/TR2019-072).
+
+4. Bhardwaj, M., Choudhury, S., and Scherer, S. (2017). Learning heuristic search via imitation. *PMLR*, 78, 271-280. [Paper](https://proceedings.mlr.press/v78/bhardwaj17a.html).
+
+5. Yonetani, R., Taniai, T., Barekatain, M., Nishimura, M., and Kanezaki, A. (2021). Path planning using Neural A* search. *PMLR*, 139, 12029-12039. [Paper](https://proceedings.mlr.press/v139/yonetani21a.html).

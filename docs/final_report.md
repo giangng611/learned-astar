@@ -10,7 +10,7 @@ A later return to direct learned priorities added frontier comparisons during tr
 
 Later diagnostics explain part of this result. Changing only tie order leaves little room on the measured wall maps. A classical landmark heuristic can change the main search priority, but adding the frozen CNN did not improve it. The initial landmark diagnostics use validation maps. A subsequent on-demand implementation study adds 120 fresh test maps and confirms a classical speed benefit on changing-goal wall workloads. This benefit is separate from the learned-model findings.
 
-The contribution is a controlled empirical study of where learned guidance helps and where its costs dominate. It is not a new shortest-path algorithm or a claim that learned search cannot outperform A* in other settings. The [original report](report.md) describes the first experiment; this synthesis covers the subsequent research as well.
+The contribution is a controlled empirical study of where learned guidance helps and where its costs dominate. It is not a new shortest-path algorithm or a claim that learned search cannot outperform A* in other settings. The [original report](report_original.md) describes the first experiment; this synthesis covers the subsequent research as well. The current [capstone report](report.md) presents the combined findings as a feedback draft.
 
 ## What the model learns
 

@@ -318,3 +318,9 @@ Prepared a separate PowerPoint with 12 main slides and three backup slides, time
 Added actual random-obstacle and wall-with-gap examples before the result charts. The examples are the first 32×32 layout of each family in the frozen test manifest, selected without using search outcomes. Their archived grids and source hashes support rebuilding the illustration without the full experiment output folders.
 
 The revised presentation defines expansions, labels all four chart vertical axes, and explains why reduced search work motivates future experiments without establishing a runtime gain. Cheaper or selective predictions remain a hypothesis that must also meet a path-quality target. Corrected the presentation and recording notes for an individual capstone: Giang presents, while peers ask questions. The revised deck remains outside the repository, with 12 main slides and three backup slides. No training, timing benchmark, or proposal edit was needed.
+
+## December 4, 2026: report review and feedback draft
+
+The existing report described only the initial distance-only experiment and omitted the later wall expansion result. Preserved it unchanged as `report_original.md` and updated `report.md` into a current individual-capstone draft. The draft separates the original study, development diagnostics, side extensions, and the final 120-map test. It defines expansions and reports complete time and path quality alongside the wall benefit, without attributing that benefit to the frontier objective alone.
+
+Checked the reported values against the saved summaries, the selected checkpoint configuration, and the experiment protocols. Checked the related-work references against primary publication records. Exported and visually reviewed a ten-page PDF with four figures, labeled tables, and references for feedback. No model was trained, no timed experiment was rerun, and the submitted proposal was unchanged.
