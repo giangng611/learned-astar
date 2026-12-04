@@ -144,7 +144,7 @@ python -m learned_astar.evaluation.plot --results results/main --training checkp
 
 Use fresh output paths when rerunning a completed stage. The repository includes compact query summaries, aggregate results, figures, training histories, and the selected checkpoints. Generated NPZ datasets remain local; the generator and saved settings reproduce them. Recent runtime and smaller-model archives also retain the raw timing repetitions. The [dataset](docs/dataset.md), [training](docs/training.md), and [evaluation](docs/evaluation.md) notes explain the methods and measurement rules.
 
-## Group presentation and terminal demo
+## Individual presentation and terminal demo
 
 The current [recording guide](presentation/group_recording_guide.md) plans a 10–15 minute talk with speaker notes, a 90-second terminal demo, and optional backup questions. The new PowerPoint is delivered separately from the repository. The [summary figures](results/presentation_summary/README.md) include the completed fresh-map test; the older decks in `presentation/` cover earlier experiments.
 

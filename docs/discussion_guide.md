@@ -1,6 +1,6 @@
 # Explaining the project
 
-This guide explains the earlier research through the on-demand landmark study. For the current 10–15 minute talk, use the [group recording guide](../presentation/group_recording_guide.md) and [speaker notes](../presentation/group_speaker_notes.md), which include the later frontier, consistency, and fresh-map results. The [research synthesis](final_report.md) contains the combined findings.
+This guide explains the earlier research through the on-demand landmark study. For the current 10–15 minute talk, use the [individual recording guide](../presentation/group_recording_guide.md) and [speaker notes](../presentation/group_speaker_notes.md), which include the later frontier, consistency, and fresh-map results. The [research synthesis](final_report.md) contains the combined findings.
 
 ## A short explanation
 
@@ -16,7 +16,7 @@ Suppose Manhattan says the goal is four steps away, but a wall forces a long det
 
 At query time, the trained model reads the map and goal once and outputs one score per cell. A* receives the start and searches for a route. In the safe version, the network's scores only decide between equal Manhattan priorities. A* still checks legal moves and constructs the path. If the goal stays fixed, the same prediction can serve another start. A new goal needs another prediction.
 
-## Questions the group should be able to answer
+## Questions to prepare for the peer discussion
 
 **If A* already finds the shortest path, what can improve?** The amount of work and time needed to find that path. We cannot find a path shorter than the optimum. A stronger estimate can guide A* more efficiently, so the comparison is between ways of guiding search, not optimal versus “more optimal” paths.
 
@@ -42,4 +42,4 @@ The [ordering-limit figure](../results/research_v7/ordering_and_pilot.png) expla
 
 Avoid claiming that near-parity proves a win, that every direct learned heuristic preserves optimality, or that landmark speedups are neural-network gains. Do not compare absolute milliseconds from separate experiment rounds as if they were measured together.
 
-The older 18-slide deck covers research through the runtime/reuse round (v4). The updated PowerPoint is delivered separately, with 12 main slides, three backup slides, and a suggested 12–13 minute recording plan. The group recording guide includes live and replay commands for two selected development examples.
+The older 18-slide deck covers research through the runtime/reuse round (v4). The updated PowerPoint is delivered separately, with 12 main slides, three backup slides, and a suggested 12–13 minute recording plan. The individual recording guide includes live and replay commands for two selected development examples.

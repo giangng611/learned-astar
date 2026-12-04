@@ -1,18 +1,20 @@
-# A 10–15 minute group presentation
+# A 10–15 minute individual capstone presentation
 
 Use the separate PowerPoint delivered with this update. It has 12 main slides and three optional backup slides. The older PowerPoint files in this directory cover earlier experiments and should not replace the updated deck. The new deck stays outside the repository. Its [speaker notes](group_speaker_notes.md), figures, and terminal demonstration are available here.
 
-## Timing and handoffs
+This is Giang's individual capstone. The group format provides an audience and peer questions; it does not divide the project or presentation among coauthors. The existing guide filename is retained so earlier links still work.
 
-Aim for 12–13 minutes, including screen switching. The slide targets total 11 minutes 25 seconds, leaving a small buffer. Do not present the three backup slides unless a question needs them.
+## Timing and questions
 
-| Presenter | Slides | Topic | Speaking target |
-| --- | --- | --- | --- |
-| A | 1–4 | Research question, A*, model, research path | 3:25 |
-| B | 5–9 | Test design, results, runtime diagnosis | 4:50 |
-| C | 10–12 | Demo, side studies, conclusion | 3:10 |
+Aim for 12–13 minutes, including screen switching. The revised slide targets total 12 minutes 5 seconds. Do not present the three backup slides unless a question needs them. If the 15-minute slot includes peer questions, shorten the talk to 10–11 minutes.
 
-For two presenters, split after slide 6. For four, split after slides 3, 6, and 9. These are suggested roles; replace them with the group's names during rehearsal. A can hand off with “Now we will show how we tested the frozen model.” B can hand off with “The demo makes the difference between path length and search work easier to see.”
+| Slides | Topic | Speaking target |
+| --- | --- | --- |
+| 1–4 | Research question, A*, model, research path | 3:35 |
+| 5–9 | Test environments, results, runtime diagnosis | 5:10 |
+| 10–12 | Demo, side studies, conclusion | 3:20 |
+
+Giang presents all main slides. Use the backup slides to answer peer questions about baselines, reproducibility, and the meaning of the result.
 
 For a strict ten-minute version, keep only the benefit demo, shorten slide 4 to three sentences, and explain slide 11 in one sentence. For fifteen minutes, give the regression demo more time and explain one backup question. Avoid adding another training run to the recording.
 
@@ -38,6 +40,10 @@ If live execution fails, replay the saved results by removing `--live`. The prog
 
 ## Figures and evidence
 
+Slide 2 defines an expansion as processing a queued cell and inspecting its neighbors. Repeated processing of the same cell counts again. In this implementation, stale queue entries and goal termination do not increment the expansion counter. Fewer expansions can reduce neighbor checks and queue updates, but do not imply a proportional runtime reduction.
+
+Slide 5 shows actual random-obstacle and wall-with-gap layouts before the result charts. Slides 6–9 label their vertical axes with the metric and units. The conclusion treats cheaper or selective predictions as a future hypothesis: they would need to retain useful guidance while meeting a path-quality target. The current experiment has not demonstrated that overall improvement.
+
 The [figure directory](../results/presentation_summary) contains PNG and SVG versions of expansions, complete runtime, path quality, development runtime components, and the demo paths. The first three figures use the same fresh-test run. The component profile uses a separate development run and is labeled accordingly. The slide charts are editable and show ratios or percentages derived from the same archived values.
 
 Rebuild the figures with the project's plotting dependencies installed:
@@ -54,7 +60,7 @@ The saved JSON summaries have checksums. Full raw measurements remain in their o
 
 ## Recording checklist
 
-- Rehearse once with a timer and agree who shares slides and terminal.
+- Rehearse once with a timer and practice switching between slides and terminal.
 - Keep speaker notes off the shared audience view.
 - State that fewer expansions do not mean a faster query.
 - State that direct learned priorities do not guarantee shortest paths.
