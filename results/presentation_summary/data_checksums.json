@@ -2,5 +2,6 @@
   "data/consistency.json": "2b228beb7fd80d220eb74d0c14012ade322a959967d375c6351bf2784002d4ef",
   "data/fresh_test.json": "4f60d8a3919c44daa1177b240aa5b352c82710c932100fc4adcdf988a03c9ca5",
   "data/consistency_light.json": "069592de59d97978bf869a07ef75aa1f0b11c0d6338dec184e3d0038908c7a14",
-  "data/profile.json": "c3dbf7bbf9e3776d61fe0a7aa07d43962343d8a44ac03bc7c2892840fcf9fa3b"
+  "data/profile.json": "c3dbf7bbf9e3776d61fe0a7aa07d43962343d8a44ac03bc7c2892840fcf9fa3b",
+  "data/environment_examples.json": "fd70ef741fb22c1cff3fd36df77e1eee791152f0561c293bc277f7163b94292f"
 }

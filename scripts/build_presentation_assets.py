@@ -169,7 +169,19 @@ def main():
         fontsize=10,
     )
     save(fig, "demo_paths")
-    print(f"Saved five PNG/SVG figure pairs in {DEST}")
+    examples = json.loads((DEST / "data/environment_examples.json").read_text())["examples"]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4.7), layout="constrained")
+    for ax, example, title in zip(
+        axes, examples, ("Random obstacles", "Walls with gaps"), strict=True
+    ):
+        blocked = np.array([[cell == "#" for cell in row] for row in example["grid"]])
+        ax.imshow(blocked, cmap="Greys", vmin=0, vmax=1, interpolation="nearest")
+        ax.set_title(title, fontsize=17, pad=12)
+        ax.set_xticks([])
+        ax.set_yticks([])
+    fig.supxlabel("32 × 32 examples. Black = blocked; white = free.", fontsize=12)
+    save(fig, "environment_examples")
+    print(f"Saved six PNG/SVG figure pairs in {DEST}")
 
 
 if __name__ == "__main__":
