@@ -324,3 +324,7 @@ The revised presentation defines expansions, labels all four chart vertical axes
 The existing report described only the initial distance-only experiment and omitted the later wall expansion result. Preserved it unchanged as `report_original.md` and updated `report.md` into a current individual-capstone draft. The draft separates the original study, development diagnostics, side extensions, and the final 120-map test. It defines expansions and reports complete time and path quality alongside the wall benefit, without attributing that benefit to the frontier objective alone.
 
 Checked the reported values against the saved summaries, the selected checkpoint configuration, and the experiment protocols. Checked the related-work references against primary publication records. Exported and visually reviewed a ten-page PDF with four figures, labeled tables, and references for feedback. No model was trained, no timed experiment was rerun, and the submitted proposal was unchanged.
+
+## December 5, 2026: report presentation cleanup
+
+Updated the report's course, instructor, and student details. Removed the draft label, date, page headers and footers, and a few editorial sentences. The ten-page PDF retains the same research findings, tables, figures, and references. Checked the exported text and reviewed each page after the formatting changes.

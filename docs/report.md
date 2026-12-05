@@ -1,8 +1,12 @@
 # Learning Heuristics for A* Search with Obstacles
 
-**Giang · Individual capstone · CSCI 4550 · University of Georgia**
+CSCI/ARTI 4550/6550, Artificial Intelligence
 
-**Draft for feedback · December 4, 2026**
+University of Georgia
+
+Instructor: Dr. Michael Zahorec
+
+Student: Giang Nguyen Do
 
 ## Abstract
 
@@ -14,7 +18,7 @@ A navigation map can contain two locations that look close but require a long ro
 
 The question is whether learned obstacle information can improve the search process enough to repay the cost of prediction. Three outcomes matter: how much search work the method performs, how long a complete query takes, and whether the returned route is shortest. Improving one outcome does not imply improvement in the others. In particular, fewer expansions can come with longer paths or slower execution.
 
-This report combines the original experiment with the later research and the frozen-model test used in the presentation. The original report remains available as `docs/report_original.md`. Results from different runs are identified separately because their timings, models, and workloads are not interchangeable.
+This report covers the original experiment and the later frozen-model test. Results from different runs are identified separately because their timings, models, and workloads are not interchangeable.
 
 <!-- pagebreak -->
 
@@ -163,9 +167,7 @@ The next study should begin with a bounded question. One option is whether a che
 
 Before new training, I would fix a path-quality requirement and compare against Manhattan and a tuned inexpensive control on development data. Matched training budgets, multiple seeds, and a no-obstacle control would help separate architecture, objectives, and input information. A successful development candidate would then need another untouched test, ideally including a different wall generator. The completed fresh test should remain evidence rather than become the next tuning set.
 
-The capstone's main contribution is an empirical account of where learned guidance helps and where its cost dominates. The original distance-only model failed to improve either work or time. Safe tie ordering later preserved optimality but offered limited savings. The final direct model reduced wall expansions by about one quarter on new layouts, while inference overhead and path-quality loss prevented an overall improvement over the classical controls. This is sufficient to report a useful, bounded finding without presenting it as a new shortest-path algorithm or a general failure of learned search.
-
-For feedback, the main open questions are whether the wall expansion result is framed at the right strength, and which controlled follow-up would best distinguish useful obstacle information from a speed-quality tradeoff.
+The capstone's main contribution is an empirical account of where learned guidance helps and where its cost dominates. The original distance-only model failed to improve either work or time. Safe tie ordering later preserved optimality but offered limited savings. The final direct model reduced wall expansions by about one quarter on new layouts, while inference overhead and path-quality loss prevented an overall improvement over the classical controls.
 
 <!-- pagebreak -->
 
