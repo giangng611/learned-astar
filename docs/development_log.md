@@ -328,3 +328,11 @@ Checked the reported values against the saved summaries, the selected checkpoint
 ## December 5, 2026: report presentation cleanup
 
 Updated the report's course, instructor, and student details. Removed the draft label, date, page headers and footers, and a few editorial sentences. The ten-page PDF retains the same research findings, tables, figures, and references. Checked the exported text and reviewed each page after the formatting changes.
+
+## December 8, 2026: submission audit
+
+Compared the supplied capstone guide, syllabus, and submitted proposal with the existing deliverables. The report PDF has ten pages and about 3,317 words including tables, captions, and references; all pages were rendered and checked. The revised 15-slide deck's visible claims agree with the report. The report text and submitted proposal files were left unchanged.
+
+All 248 tests passed, along with lint, formatting, and dependency checks. The fresh-test verifier checked 120 maps and 9,600 saved executions, validated every saved path, and recomputed the summary. All five presentation-input checksums matched. Both live demo cases matched their saved paths and counters. No model was trained and no complete timing benchmark was rerun.
+
+Updated the README to identify the final model's demo and distinguish it from the earlier interactive shell. Condensed the technical-use record without narrowing the recorded assistance to training alone. The checklist identifies raw datasets and experiment outputs that a repository-only download would omit, as well as unresolved acknowledgment and recording checks.

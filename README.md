@@ -1,12 +1,12 @@
 # Learning Heuristics for A* Search with Obstacles
 
-This CSCI/ARTI 4550/6550 capstone compares a learned distance heuristic with Manhattan A*, Weighted A*, BFS, and Dijkstra. It measures search effort, total query time including inference, and path quality on the same queries. The workflow covers dataset generation, training with three seeds, held-out evaluation, figures, and a terminal demonstration.
+This CSCI/ARTI 4550/6550 capstone compares a learned distance heuristic with Manhattan A*, Weighted A*, BFS, and Dijkstra. It measures search effort, total query time including inference, and path quality on the same queries. The original experiment trained three seeds; the final fresh-map test evaluated one selected eight-channel model.
 
-Start with the [capstone report](docs/report.md) for the current feedback draft, or the [research synthesis](docs/final_report.md) for the detailed experiment history. The frozen CNN reduced wall-map expansions by about 25%, but remained slower than Manhattan and sometimes returned longer paths. The classical landmark speed benefit on changing-goal wall workloads is a separate result.
+Start with the [capstone report](docs/report.md) for the current research account, or the [research synthesis](docs/final_report.md) for the detailed experiment history. The frozen CNN reduced wall-map expansions by about 25%, but remained slower than Manhattan and sometimes returned longer paths. The classical landmark speed benefit on changing-goal wall workloads is a separate result.
 
 The [experiment architecture](docs/research_architecture.md) explains the design; the [submitted proposal](docs/proposal.md) retains the original plan. The [original report](docs/report_original.md) preserves the first experiment. The [18-slide presentation](presentation/learned_astar_research.pptx) and [older recording guide](presentation/recording_guide.md) cover research through v4. Use the [individual presentation guide](presentation/group_recording_guide.md) with the separately delivered revised PowerPoint for the current talk.
 
-The current [frontier-learning pilot](docs/frontier_pilot.md) returns to the proposal's main question. It compares two matched continuations of the distance CNN, adding supervision from cells waiting in A*'s queue to one branch. Commands cover data preparation, training, and a development comparison that measures paths, search effort, and total query time.
+The [frontier-learning study](docs/frontier_pilot.md) returned to the proposal's main question. It compared matched continuations of the distance CNN, adding supervision from cells waiting in A*'s queue to one branch. Development diagnostics were followed by the completed 120-map frozen-model test reported in the [summary archive](results/presentation_summary/README.md).
 
 The [method-selection pilot](docs/selector_pilot.md) is a separate extension. It trains a 99-parameter model to choose a search method and probes intermediate goal counts with the saved model. These development results do not replace the main learned-heuristic question.
 
@@ -25,7 +25,16 @@ To reuse the recorded versions on a matching setup, add `-c requirements-lock.tx
 
 ## Demonstration
 
-The saved models are in `artifacts/checkpoints/`. Start the shell from the project folder:
+For the final model and the cases used in the presentation, run:
+
+```sh
+python scripts/presentation_demo.py --live
+python scripts/presentation_demo.py --case regression --live
+```
+
+Both commands check live paths and counters against the saved development cases. They illustrate one improvement and one regression; their timings are not benchmark averages.
+
+The interactive shell below uses the earlier models in `artifacts/checkpoints/`, rather than the final frontier model. Start it from the project folder:
 
 ```sh
 python -m learned_astar shell
