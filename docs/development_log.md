@@ -335,4 +335,4 @@ Compared the supplied capstone guide, syllabus, and submitted proposal with the 
 
 All 248 tests passed, along with lint, formatting, and dependency checks. The fresh-test verifier checked 120 maps and 9,600 saved executions, validated every saved path, and recomputed the summary. All five presentation-input checksums matched. Both live demo cases matched their saved paths and counters. No model was trained and no complete timing benchmark was rerun.
 
-Updated the README to identify the final model's demo and distinguish it from the earlier interactive shell. Condensed the technical-use record without narrowing the recorded assistance to training alone. The checklist identifies raw datasets and experiment outputs that a repository-only download would omit, as well as unresolved acknowledgment and recording checks.
+Updated the README to identify the final model's demo and distinguish it from the earlier interactive shell. Generated datasets and raw experiment outputs remain outside Git and need to be included separately with the code.
